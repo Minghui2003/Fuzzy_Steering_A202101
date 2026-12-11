@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Fuzzy Steering Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-academic: a calm lab notebook a lecturer can play with
+   IDEA a pastel stationery notebook page with a live steering wheel
+   PICTURE the aggregated output shape with its centroid, beside a turning wheel
+   COLOUR washi cream ground, charcoal ink, sakura pink lead, matcha + sky support
+   TYPE Zen Maru Gothic display + Inter text
+   LAYOUT laptop: inputs | result side by side, steps below; phone: stacked, result first after inputs */
+:root{color-scheme:light;
+  /* sakura-iro wash, shirafuji lavender, sumi ink, enji crimson, wakatake green, ai indigo, yamabuki gold */
+  --bg:#FDF5F6;--bg-a:#FBE9EE;--bg-b:#EFEDF7;--card:#FFFFFF;--ink:#26232B;--soft:#55505A;
+  --line:#E8DCE0;--track:#F2E9EC;--formula:#FBF6F7;
+  --sakura:#E9A4B5;--sakura-soft:#FBE3E9;--deep:#9E2F4A;
+  --matcha:#89B27F;--matcha-soft:#E4EFDF;--matcha-deep:#3D6634;
+  --sky:#7F9CCB;--sky-soft:#E1E8F5;--sky-deep:#2F4C7E;
+  --lav:#B99BD4;--lav-soft:#EEE5F6;--lav-deep:#5E3C7C;
+  --kin-soft:#F8EBCF;
+  --shadow:0 1px 2px rgba(80,60,50,.05),0 6px 20px rgba(120,90,80,.07)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(color-mix(in srgb,var(--sakura) 12%,transparent) 1px,transparent 1px),linear-gradient(160deg,var(--bg-a),var(--bg) 45%,var(--bg-b));
+  background-size:22px 22px,100% 100%;background-attachment:scroll,scroll}
+h1,h2,h3{font-family:"Zen Maru Gothic",Inter,sans-serif;font-weight:700;margin:0;line-height:1.15}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+header h1{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--soft);max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.p-s{background:var(--sakura-soft);color:var(--deep)}
+.p-m{background:var(--matcha-soft);color:var(--matcha-deep)}
+.p-k{background:var(--sky-soft);color:var(--sky-deep)}
+.p-l{background:var(--lav-soft);color:var(--lav-deep)}
+.idbar{background:linear-gradient(90deg,var(--sakura-soft),var(--lav-soft),var(--sky-soft));border-bottom:1px solid var(--line);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.idin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 34px;padding-block:10px}
+.idin span{display:flex;flex-direction:column}
+.idin small{font-size:12px;color:var(--soft)}
+.idin b{font-size:15.5px;color:var(--ink)}
+.hello{display:flex;align-items:flex-end;gap:4px;flex:0 0 auto}
+ .bubble{position:relative;background:linear-gradient(135deg,#FFFFFF,#FBE3E9);border:2px solid #E9A4B5;color:#9E2F4A;font:700 17px "Zen Maru Gothic",Inter,sans-serif;padding:10px 18px;border-radius:20px 20px 4px 20px;margin-bottom:80px;box-shadow:0 6px 18px rgba(158,47,74,.18);white-space:nowrap;animation:bob 2.4s ease-in-out infinite;cursor:pointer;min-width:220px;text-align:center}
+.bubble .sp{position:absolute;color:#E9A4B5;font-size:14px;animation:twinkle 1.8s ease-in-out infinite}
+.bubble .sp.a{top:-10px;left:-6px}.bubble .sp.b{bottom:-8px;right:10px;animation-delay:.9s;color:#B99BD4}
+.bubble #bubbleTxt{display:inline-block}
+.bubble #bubbleTxt.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.hello svg{cursor:pointer;animation:hop 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-8px)}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.bubble,.hello svg,.bubble .sp,#bubbleTxt.pop{animation:none!important}}
+.wave{transform-origin:76px 82px;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){.wave{animation:none}}
+@media (max-width:600px){.hello svg{width:88px;height:103px}.bubble{margin-bottom:62px;font-size:13px}}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.fig.road{height:250px;border-radius:14px;overflow:hidden;margin-top:6px}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.hud div{background:var(--formula);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud small{display:block;color:var(--soft);font-size:12.5px}
+.hud b{font:600 17px "JetBrains Mono",monospace;color:var(--ink)}
+.hud .alert b{color:var(--deep)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.why>div{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-items:start}
+.why svg{grid-row:span 2}
+.why b{font-size:14.5px}
+.why p{margin:2px 0 0;font-size:13.5px;color:var(--soft)}
+@media (max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.fig.road{height:200px}}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.g2,.g2e,.g3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);position:relative;transition:transform .25s,box-shadow .25s;animation:rise .55s ease both}
+.card:hover{transform:translateY(-2px)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none;transition:none}.wheel,.fill{transition:none!important}}
+.tape{position:absolute;top:-9px;left:22px;width:66px;height:18px;border-radius:3px;opacity:.8;transform:rotate(-3deg)}
+.card h2{font-size:18px;margin-bottom:4px}
+.sub{color:var(--soft);font-size:13.5px;margin:0 0 14px}
+section{margin-top:30px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.step .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--deep);color:var(--card);display:grid;place-items:center;font-family:"Zen Maru Gothic";font-weight:700}
+.step h2{font-size:21px}
+.step small{color:var(--soft);font-size:13.5px}
+.field{margin:4px 0 18px}
+.field .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:600}
+.field .top span{color:var(--soft);font-weight:400;font-size:13px}
+.num-in{display:flex;align-items:center;gap:6px}
+.num-in input{width:84px;font:500 16px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--deep);text-align:right}
+input[type=range]{width:100%;accent-color:var(--deep);height:28px}
+.scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:-4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 13px;cursor:pointer;transition:.2s;min-height:36px}
+.chip:hover,.chip:focus-visible{border-color:var(--sakura);color:var(--deep);transform:translateY(-1px);outline:none}
+.chip.on{background:var(--sakura-soft);border-color:var(--sakura);color:var(--deep)}
+.result{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.wheel{width:118px;height:118px;transition:transform .6s cubic-bezier(.2,.8,.2,1);flex:0 0 auto}
+.big{font-family:"Zen Maru Gothic";font-size:clamp(44px,6vw,60px);color:var(--deep);line-height:1;white-space:nowrap}
+.says{margin:10px 0 0;font-size:15px;max-width:440px}
+.says b{color:var(--deep)}
+.fig{position:relative;height:200px;margin-top:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{height:150px}
+.fig.surf{height:360px;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.bars .b{display:grid;grid-template-columns:86px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.track{height:10px;border-radius:10px;background:var(--track);overflow:hidden}
+.fill{height:100%;border-radius:10px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.matrix{display:grid;grid-template-columns:86px repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+.matrix .h{color:var(--soft);font-weight:600;text-align:center;padding:4px 0}
+.matrix .rh{color:var(--soft);font-weight:600;display:flex;align-items:center}
+.cell{border-radius:12px;border:1px solid var(--line);padding:8px 6px;text-align:center;transition:background .3s,border-color .3s}
+.cell .o{font-weight:600}
+.cell .w{font-family:"JetBrains Mono";font-size:12px;color:var(--soft)}
+.cell.on{border-color:var(--sakura)}
+.cell.on .w{color:var(--deep);font-weight:600}
+.fired{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px}
+.fired li{padding:7px 0;border-top:1px dashed var(--line)}
+.fired .mono{font-size:12.5px;color:var(--deep)}
+.formula{background:var(--formula);border-left:3px solid var(--sakura);border-radius:10px;padding:12px 14px;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px dashed var(--line)}
+td.mono{white-space:nowrap;font-size:12.5px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px}
+@media (max-width:600px){.wheel{width:92px;height:92px}.fig.surf{height:280px}.matrix{grid-template-columns:64px repeat(3,minmax(0,1fr));font-size:12px}.formula{font-size:11.5px}}
+.chip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;text-align:left}
+.chip b{font-weight:600;font-size:13.5px}
+.chip small{font-size:12px;color:var(--soft)}
+.chip.on small{color:var(--deep)}
+.cell .w{white-space:nowrap}
+.step{align-items:flex-start}
+.step .num{margin-top:1px}
+td:first-child{white-space:nowrap}
+@media (max-width:600px){
+ .idin{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+ .idin span:nth-child(3){grid-column:1/-1;order:3}
+ .idin span:nth-child(4){order:4}
+ .idin b{font-size:14.5px}
+ header{gap:10px}
+ .hello{width:100%;justify-content:space-between}
+ .bubble{min-width:0;font-size:15px;margin-bottom:56px}
+ .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .chip{padding:8px 10px}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12.5px}
+ .step h2{font-size:19px}
+ .step small{font-size:13px}
+ .card{padding:16px}
+ .hud b{font-size:15px}
+ .formula{font-size:11.5px}
+ table.method tr:first-child{display:none}
+ table.method tr{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+ table.method td{border:0;padding:2px 0}
+ table.method td:nth-child(3){grid-column:1/-1;color:var(--soft);font-size:13px}
+ table.method td[colspan]{grid-column:2/-1;white-space:normal}
+ .matrix .cell{padding:7px 4px}
+ .matrix .cell .o{font-size:12px}
+ .matrix .cell .w{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="idbar"><div class="idin">
+  <span><small>Name</small><b>Ming Hui</b></span>
+  <span><small>Matric number</small><b class="mono">A202101</b></span>
+  <span><small>Course</small><b>KKMM4843 Artificial Intelligence in Manufacturing</b></span>
+  <span><small>Assignment</small><b>Fuzzy Model, Set #1</b></span>
+</div></div>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Fuzzy Steering Simulator</h1>
+    <p>A Mamdani fuzzy inference system that chooses a steering angle for an autonomous vehicle, from its distance to an obstacle and its speed. Move the sliders or pick a scenario to see every step.</p>
+    <div class="pills" style="margin-top:12px">
+      <span class="pill p-m">Set #1</span>
+      <span class="pill p-k">Distance + Speed → Steering</span>
+      <span class="pill p-l">Mamdani · Centroid</span>
+    </div>
+  </div>
+  <div class="hello" id="hello" aria-label="Cartoon girl waving hello">
+    <div class="bubble" id="bubble" title="Click me"><span class="sp a">✦</span><span id="bubbleTxt">Hellooo! ♡</span><span class="sp b">✦</span></div>
+    <svg viewBox="0 0 120 140" width="118" height="138">
+      <ellipse cx="60" cy="134" rx="30" ry="4" fill="var(--line)"/>
+      <!-- legs -->
+      <rect x="50" y="112" width="7" height="18" rx="3" fill="#F6D7C3"/><rect x="63" y="112" width="7" height="18" rx="3" fill="#F6D7C3"/>
+      <ellipse cx="53" cy="131" rx="6" ry="3.5" fill="#B5475F"/><ellipse cx="67" cy="131" rx="6" ry="3.5" fill="#B5475F"/>
+      <!-- dress -->
+      <path d="M44 78 Q60 72 76 78 L86 116 Q60 122 34 116 Z" fill="#E58FA6"/>
+      <path d="M38 110 Q60 116 82 110" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 3" opacity=".8"/>
+      <circle cx="60" cy="88" r="3" fill="#fff" opacity=".9"/>
+      <!-- left arm -->
+      <path d="M46 82 Q36 94 40 104" stroke="#F6D7C3" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- waving arm -->
+      <g class="wave"><path d="M74 82 Q88 72 92 56" stroke="#F6D7C3" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="92" cy="53" r="5.5" fill="#F6D7C3"/></g>
+      <!-- hair back + buns -->
+      <circle cx="34" cy="30" r="10" fill="#4A3A44"/><circle cx="86" cy="30" r="10" fill="#4A3A44"/>
+      <circle cx="60" cy="46" r="27" fill="#4A3A44"/>
+      <!-- face -->
+      <circle cx="60" cy="50" r="22" fill="#FBE6D6"/>
+      <path d="M36 44 Q42 22 60 22 Q78 22 84 44 Q74 34 66 36 Q60 30 52 36 Q44 34 36 44 Z" fill="#4A3A44"/>
+      <circle cx="34" cy="30" r="3.5" fill="#E58FA6"/><circle cx="86" cy="30" r="3.5" fill="#E58FA6"/>
+      <ellipse cx="51" cy="52" rx="3" ry="3.8" fill="#3A3A40"/><ellipse cx="69" cy="52" rx="3" ry="3.8" fill="#3A3A40"/>
+      <circle cx="52" cy="50.5" r="1.1" fill="#fff"/><circle cx="70" cy="50.5" r="1.1" fill="#fff"/>
+      <ellipse cx="45" cy="60" rx="4.5" ry="2.6" fill="#F3A5B6" opacity=".75"/><ellipse cx="75" cy="60" rx="4.5" ry="2.6" fill="#F3A5B6" opacity=".75"/>
+      <path d="M55 61 Q60 66 65 61" stroke="#B5475F" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<!-- SIMULATOR -->
+<div class="grid g2">
+  <div class="card"><span class="tape" style="background:var(--sakura-soft)"></span>
+    <h2>Inputs</h2>
+    <p class="sub">Drag a slider or type a value.</p>
+    <div class="field">
+      <div class="top"><label for="dIn">Distance to obstacle</label><div class="num-in"><input id="dNum" type="number" min="0" max="50" step="0.5" aria-label="Distance in metres"><span>m</span></div></div>
+      <input type="range" id="dIn" min="0" max="50" step="0.5" value="18">
+      <div class="scale"><span>0 m (touching)</span><span>50 m</span></div>
+    </div>
+    <div class="field">
+      <div class="top"><label for="vIn">Vehicle speed</label><div class="num-in"><input id="vNum" type="number" min="0" max="120" step="1" aria-label="Speed in km/h"><span>km/h</span></div></div>
+      <input type="range" id="vIn" min="0" max="120" step="1" value="66">
+      <div class="scale"><span>0 km/h</span><span>120 km/h</span></div>
+    </div>
+    <h3 style="font-size:15px;margin:4px 0 10px">Try a scenario</h3>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card"><span class="tape" style="background:var(--kin-soft)"></span>
+    <h2>Steering command</h2>
+    <div class="result">
+      <svg class="wheel" id="wheel" viewBox="0 0 100 100" role="img" aria-label="Steering wheel">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="var(--ink)" stroke-width="7"/>
+        <circle cx="50" cy="50" r="9" fill="var(--deep)"/>
+        <path d="M50 41 V8 M41 52 L10 62 M59 52 L90 62" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="50" cy="8" r="4" fill="var(--sakura)"/>
+      </svg>
+      <div>
+        <div class="big"><span id="angle">0</span>°</div>
+        <span id="dir" class="pill p-m" style="display:inline-block;margin-top:8px">Straight</span>
+      </div>
+    </div>
+    <p class="says" id="says"></p>
+    <div class="fig"><canvas id="cvAgg"></canvas></div>
+    <div class="legend" id="aggLegend"></div>
+  </div>
+</div>
+
+<!-- ROAD SCENE -->
+<section id="drive">
+  <div class="card"><span class="tape" style="background:var(--matcha-soft)"></span>
+    <div class="row-between"><h2>See it on the road</h2><div class="chips"><button class="chip" id="replay">↻ Replay</button><button class="chip" id="pause">❚❚ Pause</button></div></div>
+    <p class="sub">Top view. The car drives to the right, so steering right moves it down into the free lane. The fuzzy controller runs every frame: as the obstacle gets closer, the steering angle grows. Slow motion.</p>
+    <div class="fig road"><canvas id="cvRoad"></canvas></div>
+    <div class="hud" id="hud"></div>
+    <div class="why">
+      <div><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="var(--sakura-soft)"/><path d="M9 26h10M23 26h8" stroke="var(--deep)" stroke-width="3" stroke-linecap="round"/><path d="M14 14l12 0m-4-4l4 4-4 4" stroke="var(--deep)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Closer obstacle, bigger steer</b><p>Less road is left to move over a full lane, so the turn must be sharper.</p></div>
+      <div><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="var(--sky-soft)"/><path d="M10 26a10 10 0 0 1 20 0" stroke="var(--sky-deep)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 26l6-8" stroke="var(--sky-deep)" stroke-width="3" stroke-linecap="round"/></svg>
+        <b>Faster car, less time</b><p>At higher speed the obstacle arrives sooner, so the car must start turning earlier and harder.</p></div>
+      <div><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="var(--lav-soft)"/><path d="M12 28c4-2 6-10 8-14s6-4 8-2" stroke="var(--lav-deep)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="28" r="2.5" fill="var(--lav-deep)"/></svg>
+        <b>But not too sharp when fast</b><p>A sharp turn at high speed can make the tyres skid or the car roll, so the rules cap Fast at Moderate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section>
+  <div class="step"><span class="num">1</span><div><h2>Fuzzification</h2><small>Each crisp input becomes a degree of membership (0 to 1) in every linguistic term.</small></div></div>
+  <div class="grid g2e">
+    <div class="card"><h2>Distance to obstacle</h2>
+      <div class="fig sm"><canvas id="cvD"></canvas></div>
+      <div class="bars" id="muD" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><h2>Vehicle speed</h2>
+      <div class="fig sm"><canvas id="cvV"></canvas></div>
+      <div class="bars" id="muV" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section>
+  <div class="step"><span class="num">2</span><div><h2>Rule evaluation</h2><small>IF distance is A AND speed is B THEN steering is C. Firing strength w = min(μ<sub>A</sub>, μ<sub>B</sub>).</small></div></div>
+  <div class="grid g2e">
+    <div class="card"><h2>Rule base (12 rules)</h2>
+      <p class="sub">Rows are distance, columns are speed. Shaded cells are firing now. At high speed the steer is capped at Moderate to avoid skidding.</p>
+      <div class="scroll"><div class="matrix" id="matrix"></div></div>
+    </div>
+    <div class="card"><h2>Rules firing now</h2>
+      <p class="sub">Each output set is clipped at the strongest rule that points to it, then all clipped sets are joined with max.</p>
+      <ul class="fired" id="fired"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section>
+  <div class="step"><span class="num">3</span><div><h2>Defuzzification</h2><small>The centroid (centre of gravity) of the combined shape gives one crisp steering angle.</small></div></div>
+  <div class="card">
+    <p class="sub" style="margin-bottom:10px">y* = Σ y·μ(y) / Σ μ(y). The hand calculation samples the shape every 5°; the simulator uses a fine grid, so the two differ slightly.</p>
+    <div class="formula" id="workings"></div>
+  </div>
+</section>
+
+<!-- SURFACE -->
+<section>
+  <div class="step"><span class="num">4</span><div><h2>Control surface</h2><small>The steering angle for every distance and speed. Click anywhere on the map to test that point.</small></div></div>
+  <div class="card">
+    <div class="fig surf"><canvas id="cvSurf"></canvas></div>
+    <div class="legend"><span>Light = keep straight</span><span>Deep pink = sharp steer</span><span>White dot = current input</span></div>
+  </div>
+</section>
+
+<!-- PARAMETERS -->
+<section>
+  <div class="step"><span class="num">5</span><div><h2>Model parameters</h2><small>Triangular (a, b, c) and trapezoidal (a, b, c, d) membership functions.</small></div></div>
+  <div class="grid g3" id="params"></div>
+  <div class="card" style="margin-top:18px">
+    <h2>Method</h2>
+    <div class="scroll"><table class="method">
+      <tr><th>Stage</th><th>Choice</th><th>Why</th></tr>
+      <tr><td>Inference</td><td><span class="pill p-s">Mamdani</span></td><td>Rules read like a driver's reasoning and the output is easy to explain.</td></tr>
+      <tr><td>AND</td><td><span class="pill p-m">min</span></td><td>A rule is only as true as its weakest condition.</td></tr>
+      <tr><td>Implication</td><td><span class="pill p-m">min (clip)</span></td><td>Each output set is cut at its firing strength.</td></tr>
+      <tr><td>Aggregation</td><td><span class="pill p-k">max</span></td><td>Keeps the strongest support for every angle.</td></tr>
+      <tr><td>Defuzzification</td><td><span class="pill p-l">centroid</span></td><td>Smooth output that uses the whole combined shape.</td></tr>
+      <tr><td>Sign</td><td colspan="2">0° = straight, positive = steer right (into the free lane), negative = left.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<footer>Prepared by Ming Hui (A202101) · KKMM4843 Artificial Intelligence in Manufacturing · Fuzzy Model Individual Assignment</footer>
+</div>
+
+<script>
+{
+const COLORS=["#D9849A","#7FA874","#7493C4","#A88BC8"];
+const M={
+  distance:{name:"Distance",unit:"m",range:[0,50],terms:[["Very Near","trap",[0,0,5,15]],["Near","tri",[5,15,25]],["Medium","tri",[15,25,35]],["Far","trap",[25,35,50,50]]]},
+  speed:{name:"Speed",unit:"km/h",range:[0,120],terms:[["Slow","trap",[0,0,30,60]],["Moderate","tri",[30,60,90]],["Fast","trap",[60,90,120,120]]]},
+  steering:{name:"Steering angle",unit:"°",range:[0,40],terms:[["Straight","trap",[0,0,2,8]],["Slight","tri",[2,10,18]],["Moderate","tri",[12,20,28]],["Sharp","trap",[22,30,40,40]]]},
+  rules:[["Sharp","Sharp","Moderate"],["Moderate","Sharp","Moderate"],["Slight","Moderate","Moderate"],["Straight","Straight","Slight"]]
+};
+const SCEN=[[18,66,"Worked example"],[3,20,"Very close, slow"],[8,100,"Very close, fast"],[20,50,"Mid distance"],[30,20,"Medium-far, slow"],[48,30,"Far away"]];
+
+const trimf=(x,[a,b,c])=>x===b?1:(x>a&&x<b)?(x-a)/(b-a):(x>=b&&x<c)?(c-x)/(c-b):0;
+const trapmf=(x,[a,b,c,d])=>(x>=b&&x<=c)?1:(x>a&&x<b)?(x-a)/(b-a):(x>c&&x<d)?(d-x)/(d-c):0;
+const mf=(x,t)=>t[1]==="tri"?trimf(x,t[2]):trapmf(x,t[2]);
+const fuzzify=(x,v)=>v.terms.map(t=>mf(Math.min(Math.max(x,v.range[0]),v.range[1]),t));
+
+function evaluate(d,s,step){
+  step=step||0.05;
+  const muD=fuzzify(d,M.distance),muV=fuzzify(s,M.speed),out=M.steering.terms.map(t=>t[0]),clip=out.map(()=>0),rules=[];
+  M.distance.terms.forEach((dt,i)=>M.speed.terms.forEach((st,j)=>{const o=M.rules[i][j],w=Math.min(muD[i],muV[j]);
+    rules.push({n:rules.length+1,i,j,d:dt[0],s:st[0],o,md:muD[i],mv:muV[j],w});clip[out.indexOf(o)]=Math.max(clip[out.indexOf(o)],w);}));
+  const agg=y=>M.steering.terms.reduce((m,t,k)=>Math.max(m,Math.min(clip[k],mf(y,t))),0);
+  const [lo,hi]=M.steering.range;let num=0,den=0;
+  for(let y=lo;y<=hi+1e-9;y+=step){const m=agg(y);num+=y*m;den+=m;}
+  let nD=0,dD=0;const samples=[];
+  for(let y=lo;y<=hi+1e-9;y+=5){const m=agg(y);samples.push([y,m]);nD+=y*m;dD+=m;}
+  return {muD,muV,rules,clip,agg,angle:den?num/den:0,samples,nD,dD};
+}
+
+const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||"#888";};
+function setup(cv){const r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const c=cv.getContext("2d");c.setTransform(r,0,0,r,0,0);return [c,w,h];}
+function axes(c,w,h,range,label){
+  const pad={l:30,r:10,t:12,b:30},[lo,hi]=range,X=v=>pad.l+(v-lo)/(hi-lo)*(w-pad.l-pad.r),Y=m=>h-pad.b-m*(h-pad.t-pad.b);
+  c.font="12px Inter";c.strokeStyle=css("--line");c.fillStyle=css("--soft");c.lineWidth=1;
+  for(const m of [0,.5,1]){c.beginPath();c.setLineDash([3,4]);c.moveTo(pad.l,Y(m));c.lineTo(w-pad.r,Y(m));c.stroke();c.setLineDash([]);c.fillText(m.toFixed(1),2,Y(m)+4);}
+  const n=w<420?4:5;for(let i=0;i<=n;i++){const v=lo+(hi-lo)*i/n,t=String(+v.toFixed(0));c.fillText(t,X(v)-c.measureText(t).width/2,h-pad.b+15);}
+  c.fillText(label,w-pad.r-c.measureText(label).width,h-2);
+  return [X,Y,pad];
+}
+function curve(c,X,Y,range,f,n){c.beginPath();for(let i=0;i<=n;i++){const x=range[0]+(range[1]-range[0])*i/n;i?c.lineTo(X(x),Y(f(x))):c.moveTo(X(x),Y(f(x)));}}
+function drawVar(cv,v,x){
+  const [c,w,h]=setup(cv),[X,Y]=axes(c,w,h,v.range,`${v.name} (${v.unit})`);
+  v.terms.forEach((t,k)=>{curve(c,X,Y,v.range,z=>mf(z,t),300);c.strokeStyle=COLORS[k];c.lineWidth=2.2;c.stroke();
+    c.lineTo(X(v.range[1]),Y(0));c.lineTo(X(v.range[0]),Y(0));c.fillStyle=COLORS[k]+"22";c.fill();});
+  c.strokeStyle=css("--ink");c.setLineDash([2,3]);c.beginPath();c.moveTo(X(x),Y(0));c.lineTo(X(x),Y(1.05));c.stroke();c.setLineDash([]);
+  c.font="600 12px Inter";
+  v.terms.forEach((t,k)=>{const m=mf(x,t);if(m>0){c.fillStyle=COLORS[k];c.beginPath();c.arc(X(x),Y(m),4.5,0,7);c.fill();c.fillText(m.toFixed(2),X(x)+(X(x)>w-50?-36:7),Y(m)-5);}});
+}
+function drawAgg(cv,r){
+  const v=M.steering,[c,w,h]=setup(cv),[X,Y]=axes(c,w,h,v.range,"Steering angle (°)");
+  v.terms.forEach((t,k)=>{curve(c,X,Y,v.range,z=>mf(z,t),300);c.strokeStyle=COLORS[k]+"99";c.setLineDash([4,4]);c.lineWidth=1.2;c.stroke();c.setLineDash([]);});
+  curve(c,X,Y,v.range,r.agg,400);c.strokeStyle=css("--ink");c.lineWidth=1.8;c.stroke();
+  c.lineTo(X(v.range[1]),Y(0));c.lineTo(X(v.range[0]),Y(0));c.fillStyle="rgba(217,132,154,.32)";c.fill();
+  const a=r.angle;c.strokeStyle=css("--deep");c.lineWidth=2.4;c.beginPath();c.moveTo(X(a),Y(0));c.lineTo(X(a),Y(1.02));c.stroke();
+  c.fillStyle=css("--deep");c.font="600 13px Inter";const lab=`centroid ${a.toFixed(2)}°`,lw=c.measureText(lab).width;
+  c.fillText(lab,X(a)+8+lw>w-10?X(a)-lw-8:X(a)+8,Y(1)+14);
+  document.getElementById("aggLegend").innerHTML=v.terms.map((t,k)=>`<span><i class="dot" style="background:${COLORS[k]}"></i>${t[0]} clipped at ${r.clip[k].toFixed(2)}</span>`).join("");
+}
+let surf=null;
+function surface(){const nx=70,ny=56,Z=[];for(let j=0;j<ny;j++){const row=[];for(let i=0;i<nx;i++){
+  row.push(evaluate(50*(i+.5)/nx,120*(1-(j+.5)/ny),0.25).angle);}Z.push(row);}return Z;}
+function colorFor(t){const a=[251,247,241],b=[229,143,166],e=[110,45,85],mix=(p,q,u)=>p.map((v,i)=>Math.round(v+(q[i]-v)*u));return t<.5?mix(a,b,t*2):mix(b,e,(t-.5)*2);}
+function drawSurface(d,s){
+  const cv=document.getElementById("cvSurf"),[c,w,h]=setup(cv),pad={l:52,r:62,t:8,b:34};
+  if(!surf)surf=surface();const ny=surf.length,nx=surf[0].length,pw=(w-pad.l-pad.r)/nx,ph=(h-pad.t-pad.b)/ny,max=40;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const [R,G,B]=colorFor(surf[j][i]/max);c.fillStyle=`rgb(${R},${G},${B})`;c.fillRect(pad.l+i*pw,pad.t+j*ph,pw+.6,ph+.6);}
+  c.fillStyle=css("--soft");c.font="12px Inter";
+  for(let k=0;k<=5;k++){const t=String(k*10);c.fillText(t,pad.l+(w-pad.l-pad.r)*k/5-c.measureText(t).width/2,h-pad.b+15);}
+  for(let k=0;k<=4;k++)c.fillText(String(k*30),22,h-pad.b-(h-pad.t-pad.b)*k/4+4);
+  const xl="Distance (m)";c.fillText(xl,pad.l+(w-pad.l-pad.r)/2-c.measureText(xl).width/2,h-2);
+  c.save();c.translate(13,pad.t+(h-pad.t-pad.b)/2+40);c.rotate(-Math.PI/2);c.fillText("Speed (km/h)",0,0);c.restore();
+  for(let k=0;k<20;k++){const [R,G,B]=colorFor(k/19);c.fillStyle=`rgb(${R},${G},${B})`;c.fillRect(w-pad.r+16,h-pad.b-(h-pad.t-pad.b)*(k+1)/20,14,(h-pad.t-pad.b)/20+1);}
+  c.fillStyle=css("--soft");c.fillText("40°",w-pad.r+34,pad.t+10);c.fillText("0°",w-pad.r+34,h-pad.b);
+  const X=pad.l+d/50*(w-pad.l-pad.r),Y=h-pad.b-s/120*(h-pad.t-pad.b);
+  c.beginPath();c.arc(X,Y,7,0,7);c.fillStyle="#fff";c.fill();c.lineWidth=3;c.strokeStyle="#4F7A4B";c.stroke();
+  cv.onclick=e=>{const rc=cv.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
+    set(Math.round(Math.min(Math.max((x-pad.l)/(w-pad.l-pad.r)*50,0),50)*2)/2,Math.round(Math.min(Math.max((h-pad.b-y)/(h-pad.t-pad.b)*120,0),120)));};
+}
+
+const $=id=>document.getElementById(id);
+const dIn=$("dIn"),vIn=$("vIn"),dNum=$("dNum"),vNum=$("vNum");
+function bars(el,v,mu){$(el).innerHTML=v.terms.map((t,k)=>`<div class="b"><span>${t[0]}</span><div class="track"><div class="fill" style="width:${mu[k]*100}%;background:${COLORS[k]}"></div></div><span class="mono">${mu[k].toFixed(2)}</span></div>`).join("");}
+function strongest(v,mu){let k=mu.indexOf(Math.max(...mu));return v.terms[k][0].toLowerCase();}
+
+function run(){
+  const d=+dIn.value,s=+vIn.value;dNum.value=d;vNum.value=s;
+  const r=evaluate(d,s);
+  $("angle").textContent=(r.angle>0.005?"+":"")+r.angle.toFixed(2);
+  const lbl=r.angle<0.5?"Straight":r.angle<12?"Slight right":r.angle<24?"Moderate right":"Sharp right";
+  $("dir").textContent=lbl;$("dir").className="pill "+(r.angle<12?"p-m":"p-s");
+  $("wheel").style.transform=`rotate(${r.angle*2.2}deg)`;
+  $("says").innerHTML=`The obstacle is mostly <b>${strongest(M.distance,r.muD)}</b> and the car's speed is mostly <b>${strongest(M.speed,r.muV)}</b>, so the controller ${r.angle<0.5?"<b>keeps straight</b>":`steers <b>${r.angle.toFixed(1)}° to the right</b>`}.`;
+  drawAgg($("cvAgg"),r);
+  drawVar($("cvD"),M.distance,d);drawVar($("cvV"),M.speed,s);bars("muD",M.distance,r.muD);bars("muV",M.speed,r.muV);
+  $("matrix").innerHTML=`<div></div>${M.speed.terms.map(t=>`<div class="h">${t[0]}</div>`).join("")}`+
+    M.distance.terms.map((dt,i)=>`<div class="rh">${dt[0]}</div>`+M.speed.terms.map((st,j)=>{const x=r.rules.find(q=>q.i===i&&q.j===j);
+      return `<div class="cell ${x.w>0?"on":""}" style="background:${x.w>0?`color-mix(in srgb,var(--sakura) ${Math.round(15+x.w*55)}%,var(--card))`:"transparent"}"><div class="o">${x.o}</div><div class="w">R${x.n}·${x.w.toFixed(2)}</div></div>`}).join("")).join("");
+  const on=r.rules.filter(x=>x.w>0);
+  $("fired").innerHTML=on.map(x=>`<li><b>R${x.n}</b> IF distance is ${x.d} AND speed is ${x.s} THEN steering is <b>${x.o}</b><br><span class="mono">w = min(${x.md.toFixed(2)}, ${x.mv.toFixed(2)}) = ${x.w.toFixed(2)}</span></li>`).join("");
+  const nz=r.samples.filter(p=>p[1]>0);
+  $("workings").textContent=
+`Inputs: distance = ${d} m, speed = ${s} km/h
+Clip levels: ${M.steering.terms.map((t,k)=>`${t[0]} ${r.clip[k].toFixed(2)}`).join($("workings").clientWidth<520?"\n             ":", ")}
+
+${sampleTable(r.samples)}
+
+y* = [${nz.map((p,i)=>(i&&i%($("workings").clientWidth<520?2:9)===0?"\n      ":"")+`${p[0]}(${p[1].toFixed(3)})`).join(" + ")}]\n     / ${r.dD.toFixed(3)}
+   = ${r.nD.toFixed(3)} / ${r.dD.toFixed(3)}
+   = ${(r.dD?r.nD/r.dD:0).toFixed(2)}°   (hand calculation, 5° steps)
+
+Fine-grid centroid = ${r.angle.toFixed(2)}°${$("workings").clientWidth<520?"\n":"   "}(simulator result)`;
+  drawSurface(d,s);
+  if(typeof roadSync==="function")roadSync();
+  document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",+b.dataset.d===d&&+b.dataset.s===s));
+}
+function sampleTable(sm){const narrow=$("workings").clientWidth<520,parts=narrow?[sm.slice(0,5),sm.slice(5)]:[sm];
+  return parts.map(q=>`y (°)  ${q.map(p=>String(p[0]).padStart(5)).join(" ")}\nμ(y)   ${q.map(p=>p[1].toFixed(2).padStart(5)).join(" ")}`).join("\n\n");}
+function set(d,s){dIn.value=d;vIn.value=s;run();}
+
+/* ---------- ROAD SCENE: closed-loop fuzzy control ---------- */
+const road={cv:$("cvRoad"),paused:false,t0:0,st:null};
+const LANE=3.5,CARL=4.4,CARW=1.8,CONE=0.9,K=1,SLOW=0.35;
+function roadReset(){const d=+dIn.value,s=+vIn.value;road.st={d0:Math.max(d,0.5)+CARL/2+CONE/2,v:s/3.6,x:0,y:0,th:0,phase:"drive",timer:0,trail:[],steer:0,dist:d,cleared:false};}
+function roadStep(dt){
+  const S=road.st;if(S.phase!=="drive"){S.timer+=dt;if(S.timer>1.6)roadReset();return;}
+  const front=S.x+CARL/2,gap=S.d0-CONE/2-front,blocked=!S.cleared&&Math.abs(S.y)<CARW/2+CONE/2+0.15;
+  if(blocked&&gap>0){S.dist=gap;S.steer=evaluate(Math.min(gap,50),S.v*3.6,0.2).angle;S.th=S.steer*K*Math.PI/180;}
+  else{S.dist=gap>0?gap:0;S.th*=Math.pow(0.02,dt);if(S.y>=LANE){S.y=LANE;S.th=0;}S.steer=S.th*180/Math.PI/K;}
+  S.x+=S.v*Math.cos(S.th)*dt;S.y=Math.min(LANE,S.y+S.v*Math.sin(S.th)*dt);
+  if(Math.abs(S.y)>=CARW/2+CONE/2+0.15)S.cleared=true;
+  S.trail.push([S.x,S.y]);if(S.trail.length>400)S.trail.shift();
+  if(!S.cleared&&S.x+CARL/2>=S.d0-CONE/2)S.phase="bonk";
+  window.__ph=S.phase;
+  if(S.x>S.d0+14)S.phase="done";
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawRoad(){
+  const S=road.st,[c,w,h]=setup(road.cv);const span=Math.max(S.d0+18,30),sc=w/span,ox=-4;
+  const X=m=>(m-ox)*sc,roadH=h*0.6,top=(h-roadH)/2,laneH=roadH/2,Y=m=>top+laneH/2+m*(laneH/LANE);
+  c.fillStyle="#E4EFDF";c.fillRect(0,0,w,h);
+  for(let i=0;i<40;i++){const fx=(i*97.3)%w,fy=(i%2?top-12-(i*13)%Math.max(top-22,4):top+roadH+10+(i*17)%Math.max(h-top-roadH-20,4));c.fillStyle=["#F4C7D3","#FFFFFF","#F8E3A8"][i%3];c.beginPath();c.arc(fx,fy,2.4,0,7);c.fill();}
+  c.fillStyle="#C9C4CC";c.fillRect(0,top,w,roadH);c.fillStyle="#FFFFFF";c.fillRect(0,top-3,w,3);c.fillRect(0,top+roadH,w,3);
+  c.strokeStyle="#FFFFFF";c.lineWidth=3;c.setLineDash([18,14]);c.lineDashOffset=-(S.x*sc)%32*0;c.beginPath();c.moveTo(0,top+laneH);c.lineTo(w,top+laneH);c.stroke();c.setLineDash([]);
+  c.font="600 12px Inter";c.fillStyle="#55505A";c.fillText("Obstacle lane",8,top+14);c.fillText("Free lane",8,top+laneH+14);
+  // distance marker
+  if(S.phase==="drive"&&!S.cleared){const fx=X(S.x+CARL/2),cx=X(S.d0-CONE/2);if(cx-fx>30){c.strokeStyle="#9E2F4A";c.lineWidth=1.5;c.beginPath();c.moveTo(fx+4,Y(0)-laneH*0.42);c.lineTo(cx-4,Y(0)-laneH*0.42);c.stroke();
+    c.fillStyle="#9E2F4A";c.font="600 12px Inter";const t=S.dist.toFixed(1)+" m";c.fillText(t,(fx+cx)/2-c.measureText(t).width/2,Y(0)-laneH*0.42-4);}}
+  // trail
+  c.fillStyle="rgba(158,47,74,.35)";S.trail.forEach((p,i)=>{if(i%6===0){c.beginPath();c.arc(X(p[0]),Y(p[1]),2,0,7);c.fill();}});
+  // cone
+  const cx=X(S.d0),cy=Y(0),cr=Math.max(CONE*sc*0.6,14);
+  c.fillStyle="rgba(0,0,0,.12)";c.beginPath();c.ellipse(cx+2,cy+3,cr,cr*0.8,0,0,7);c.fill();
+  c.fillStyle="#F29A6B";c.beginPath();c.arc(cx,cy,cr,0,7);c.fill();c.strokeStyle="#FFFFFF";c.lineWidth=cr*0.28;c.beginPath();c.arc(cx,cy,cr*0.6,0,7);c.stroke();c.fillStyle="#E0784A";c.beginPath();c.arc(cx,cy,cr*0.25,0,7);c.fill();
+  // car
+  const W=laneH*0.5,L=Math.max(CARL*sc,W*2.3);c.save();c.translate(X(S.x),Y(S.y));c.rotate(S.th);
+  if(S.phase==="bonk")c.rotate(Math.sin(S.timer*30)*0.06);
+  c.fillStyle="rgba(0,0,0,.14)";roundRect(c,-L/2+2,-W/2+3,L,W,W*0.35);c.fill();
+  c.fillStyle="#E9A4B5";roundRect(c,-L/2,-W/2,L,W,W*0.35);c.fill();c.strokeStyle="#9E2F4A";c.lineWidth=1.5;c.stroke();
+  c.fillStyle="#BFD4EE";roundRect(c,L*0.08,-W*0.36,L*0.22,W*0.72,W*0.15);c.fill();
+  c.fillStyle="#FBE3E9";roundRect(c,-L*0.36,-W*0.36,L*0.2,W*0.72,W*0.15);c.fill();
+  const hr=W*0.27;c.fillStyle="#4A3A44";c.beginPath();c.arc(-L*0.06,0,hr,0,7);c.fill();c.beginPath();c.arc(-L*0.06,-hr*1.05,hr*0.45,0,7);c.arc(-L*0.06,hr*1.05,hr*0.45,0,7);c.fill();
+  c.fillStyle="#E9A4B5";c.beginPath();c.arc(-L*0.06-hr*0.5,-hr*1.05,hr*0.2,0,7);c.arc(-L*0.06-hr*0.5,hr*1.05,hr*0.2,0,7);c.fill();
+  c.fillStyle="#FFF2B3";c.fillRect(L/2-3,-W*0.4,3,W*0.18);c.fillRect(L/2-3,W*0.22,3,W*0.18);
+  c.restore();
+  // speech
+  let msg=null;if(S.phase==="bonk")msg="Oops! Too close at this speed. Brake too!";else if(S.phase==="done"||S.cleared)msg="Yay, safe! ✿";else if(S.dist<12)msg="Steering away!";
+  if(msg){c.font="600 13px Inter";const tw=c.measureText(msg).width,bx=Math.min(Math.max(X(S.x)-tw/2-10,6),w-tw-26),by=Math.max(Y(S.y)-W-34,4);
+    c.fillStyle="#FFFFFF";roundRect(c,bx,by,tw+20,26,13);c.fill();c.strokeStyle="#E9A4B5";c.lineWidth=1.5;c.stroke();c.fillStyle="#9E2F4A";c.fillText(msg,bx+10,by+17);}
+  const tt=S.v>0?Math.max(S.dist,0)/S.v:Infinity;
+  $("hud").innerHTML=`<div><small>Speed</small><b>${(S.v*3.6).toFixed(0)} km/h</b></div><div><small>Distance now</small><b>${S.dist.toFixed(1)} m</b></div>
+    <div class="alert"><small>Fuzzy steering now</small><b>${S.steer>0.05?"+":""}${S.steer.toFixed(1)}°</b></div><div><small>Time to obstacle</small><b>${isFinite(tt)&&!S.cleared?tt.toFixed(2)+" s":"clear"}</b></div>`;
+}
+function roadLoop(ts){const dt=road.t0?Math.min((ts-road.t0)/1000,0.05):0;road.t0=ts;if(!road.paused){let n=4;while(n--)roadStep(dt*SLOW/4);}drawRoad();requestAnimationFrame(roadLoop);}
+$("replay").onclick=()=>{roadReset();road.paused=false;$("pause").textContent="❚❚ Pause";};
+$("pause").onclick=()=>{road.paused=!road.paused;$("pause").textContent=road.paused?"▶ Play":"❚❚ Pause";};
+let lastIn="";
+function roadSync(){const k=dIn.value+"|"+vIn.value;if(k!==lastIn){lastIn=k;roadReset();}}
+
+
+$("chips").innerHTML=SCEN.map(([d,s,n])=>`<button class="chip" data-d="${d}" data-s="${s}"><b>${n}</b><small>${d} m · ${s} km/h</small></button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>set(+b.dataset.d,+b.dataset.s));
+dIn.oninput=run;vIn.oninput=run;
+dNum.onchange=()=>{dIn.value=Math.min(Math.max(+dNum.value||0,0),50);run();};
+vNum.onchange=()=>{vIn.value=Math.min(Math.max(+vNum.value||0,0),120);run();};
+
+$("params").innerHTML=["distance","speed","steering"].map(k=>{const v=M[k];return `<div class="card"><h2>${v.name==="Distance"?"Distance to obstacle":v.name==="Speed"?"Vehicle speed":"Steering angle"}</h2>
+  <p class="sub">Range ${v.range[0]} to ${v.range[1]} ${v.unit}</p><div class="scroll"><table><tr><th>Term</th><th>Shape</th><th>Parameters</th></tr>
+  ${v.terms.map((t,i)=>`<tr><td><i class="dot" style="background:${COLORS[i]}"></i>${t[0]}</td><td>${t[1]==="tri"?"Triangle":"Trapezoid"}</td><td class="mono">(${t[2].join(", ")})</td></tr>`).join("")}</table></div></div>`}).join("");
+
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(run,120);});ro.observe(document.body);
+run();roadSync();
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){road.paused=true;$("pause").textContent="▶ Play";}
+requestAnimationFrame(roadLoop);
+const MSG=["Hellooo! ♡","Try the sliders ✿","Watch me drive below! ♪","Click a scenario ✦"];let mi=0;
+function nextMsg(){mi=(mi+1)%MSG.length;const t=$("bubbleTxt");t.textContent=MSG[mi];t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");}
+setInterval(nextMsg,2600);
+$("hello").onclick=()=>{document.getElementById("drive").scrollIntoView({behavior:"smooth",block:"start"});roadReset();road.paused=false;$("pause").textContent="❚❚ Pause";};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+[
+  {
+    "time": "2026-12-04 15:10:56",
+    "distance": 18.0,
+    "speed": 66.0,
+    "mu_distance": {
+      "Very Near": 0.0,
+      "Near": 0.7,
+      "Medium": 0.3,
+      "Far": 0.0
+    },
+    "mu_speed": {
+      "Slow": 0.0,
+      "Moderate": 0.8,
+      "Fast": 0.2
+    },
+    "active_rules": [
+      "R5(0.70)",
+      "R6(0.20)",
+      "R8(0.30)",
+      "R9(0.20)"
+    ],
+    "angle": 29.213,
+    "angle_discrete": 30.366,
+    "note": ""
+  },
+  {
+    "time": "2026-12-11 02:21:29",
+    "distance": 18.0,
+    "speed": 66.0,
+    "mu_distance": {
+      "Very Near": 0.0,
+      "Near": 0.7,
+      "Medium": 0.3,
+      "Far": 0.0
+    },
+    "mu_speed": {
+      "Slow": 0.0,
+      "Moderate": 0.8,
+      "Fast": 0.2
+    },
+    "active_rules": [
+      "R5(0.70)",
+      "R6(0.20)",
+      "R8(0.30)",
+      "R9(0.20)"
+    ],
+    "angle": 29.213,
+    "angle_discrete": 30.366,
+    "note": ""
+  }
+]
