@@ -21,8 +21,6 @@ Open this link in any browser:
 
 ### 👉 https://minghui2003.github.io/Fuzzy_Steering_A202101/
 
-Backup link: https://fuzzylogic-a202101.vercel.app/
-
 How to use it:
 1. **Set the inputs** with the *Distance* and *Speed* sliders, or click one of the ready-made scenarios.
 2. **Read the result**: the steering angle updates immediately, and the road animation shows the car turning.
