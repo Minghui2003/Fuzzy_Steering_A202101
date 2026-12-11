@@ -19,7 +19,9 @@ This assignment is a Mamdani fuzzy inference system that decides the steering an
 
 Open this link in any browser:
 
-### 👉 https://fuzzylogic-a202101.vercel.app/
+### 👉 https://minghui2003.github.io/Fuzzy_Steering_A202101/
+
+Backup link: https://fuzzylogic-a202101.vercel.app/
 
 How to use it:
 1. **Set the inputs** with the *Distance* and *Speed* sliders, or click one of the ready-made scenarios.
