@@ -42,6 +42,17 @@ header p{margin:6px 0 0;color:var(--soft);max-width:640px}
 .p-m{background:var(--matcha-soft);color:var(--matcha-deep)}
 .p-k{background:var(--sky-soft);color:var(--sky-deep)}
 .p-l{background:var(--lav-soft);color:var(--lav-deep)}
+.resbar{background:var(--card);border-bottom:1px solid var(--line);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.resin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:10px}
+.reslabel{font-weight:600;font-size:13px;color:var(--soft);margin-right:4px}
+.res{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);transition:transform .2s,border-color .2s,box-shadow .2s;min-height:44px}
+.res:hover,.res:focus-visible{transform:translateY(-2px);border-color:var(--sakura);box-shadow:var(--shadow);outline:none}
+.res span{display:flex;flex-direction:column;line-height:1.2}
+.res b{font-size:13.5px}
+.res small{font-size:11.5px;color:var(--soft)}
+.r1 svg,.r2 svg{color:var(--deep)}.r1{background:var(--sakura-soft);border-color:var(--sakura)}
+.r3 svg{color:var(--ink)}.r4 svg{color:var(--sky-deep)}.r5 svg{color:var(--matcha-deep)}.r6 svg{color:var(--lav-deep)}
+@media (max-width:600px){.resin{display:grid;grid-template-columns:1fr 1fr}.reslabel{grid-column:1/-1}.res{padding:6px 10px}}
 .idbar{background:linear-gradient(90deg,var(--sakura-soft),var(--lav-soft),var(--sky-soft));border-bottom:1px solid var(--line);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .idin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 34px;padding-block:10px}
 .idin span{display:flex;flex-direction:column}
@@ -176,10 +187,19 @@ td:first-child{white-space:nowrap}
 </head>
 <body>
 <div class="idbar"><div class="idin">
-  <span><small>Name</small><b>Ming Hui</b></span>
+  <span><small>Name</small><b>Wong Ming Hui</b></span>
   <span><small>Matric number</small><b class="mono">A202101</b></span>
   <span><small>Course</small><b>KKMM4843 Artificial Intelligence in Manufacturing</b></span>
   <span><small>Assignment</small><b>Fuzzy Model, Set #1</b></span>
+</div></div>
+<div class="resbar"><div class="resin">
+  <span class="reslabel">Project files</span>
+  <a class="res r1" href="report/Fuzzy_Report_A202101_Steering.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h6M9 17h6" stroke="currentColor" stroke-width="2" fill="none"/></svg><span><b>Report (PDF)</b><small>5 pages, read online</small></span></a>
+  <a class="res r2" href="report/Fuzzy_Report_A202101_Steering.pdf" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Download report</b><small>PDF file</small></span></a>
+  <a class="res r3" href="https://github.com/Minghui2003/Fuzzy_Steering_A202101" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg><span><b>GitHub repository</b><small>all source files</small></span></a>
+  <a class="res r4" href="https://github.com/Minghui2003/Fuzzy_Steering_A202101/blob/main/fuzzy_steering.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Python code</b><small>fuzzy_steering.py</small></span></a>
+  <a class="res r5" href="https://github.com/Minghui2003/Fuzzy_Steering_A202101/tree/main/figures" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 16 5-5 4 4 3-3 6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg><span><b>Figures</b><small>4 plots, 300 dpi</small></span></a>
+  <a class="res r6" href="https://github.com/Minghui2003/Fuzzy_Steering_A202101#readme" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>How to run</b><small>README</small></span></a>
 </div></div>
 <div class="wrap">
 
@@ -346,7 +366,7 @@ td:first-child{white-space:nowrap}
   </div>
 </section>
 
-<footer>Prepared by Ming Hui (A202101) · KKMM4843 Artificial Intelligence in Manufacturing · Fuzzy Model Individual Assignment</footer>
+<footer>Prepared by Wong Ming Hui (A202101) · KKMM4843 Artificial Intelligence in Manufacturing · Fuzzy Model Individual Assignment</footer>
 </div>
 
 <script>

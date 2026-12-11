@@ -1,6 +1,6 @@
 # Fuzzy Steering Model – Set #1
 
-**Student:** Ming Hui (A202101)
+**Student:** Wong Ming Hui (A202101)
 **Course:** KKMM4843 Artificial Intelligence in Manufacturing – Fuzzy Model Individual Assignment
 
 This assignment is a Mamdani fuzzy inference system that decides the steering angle of an autonomous vehicle when an obstacle is ahead.
@@ -76,8 +76,9 @@ Other options:
 
 | File / folder | Contents |
 |---|---|
+| `report/Fuzzy_Report_A202101_Steering.pdf` | The written report (5 pages) |
 | `fuzzy_steering.py` | The full fuzzy system: membership functions, rule base, inference, centroid, plots and run log |
-| `dashboard.html` | Offline copy of the online simulator |
+| `dashboard.html`, `index.html` | The simulator page (`index.html` is what GitHub Pages serves) |
 | `figures/` | The 4 figures used in the report (300 dpi PNG), re-created on every run |
 | `results/` | `run_log.csv` and `run_log.json`, one row for each run |
 
